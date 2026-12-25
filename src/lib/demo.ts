@@ -83,4 +83,4 @@ export const PLANS = [
 export const STYLE_LABEL: Record<string, string> = Object.fromEntries(
   STYLES.map((s) => [s.id, s.label])
 );
-
+export const GENRE_LABEL: Record<string, string> = {};
