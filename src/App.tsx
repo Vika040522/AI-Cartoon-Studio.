@@ -59,8 +59,6 @@ if (needsAuth && !user) {
       case 'library':
         content = <Library />;
         break;
- 
-        break;
       case 'watch':
         content = <Watch projectId={watchId} navigate={navigate} />;
         break;
