@@ -18,6 +18,7 @@ const AUTH_PAGES = ['create', 'library', 'characters', 'dashboard', 'watch'];
 function Shell() {
   const { user, loading, page, navigate } = useApp();
   const watchId = page.startsWith('watch/') ? page.slice(6) : null;
+const seriesId = page.startsWith('series/') ? page.slice(7) : null;
 
   useEffect(() => {
     const onHash = () => navigate(window.location.hash.replace('#', '') || 'home');
