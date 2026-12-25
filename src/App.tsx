@@ -35,12 +35,18 @@ const seriesId = page.startsWith('series/') ? page.slice(7) : null;
   }
 
   let content: React.ReactNode;
-  const needsAuth = AUTH_PAGES.includes(page);
+const isSeriesPage = Boolean(seriesId);
+const needsAuth =
+  AUTH_PAGES.includes(page) ||
+  page.startsWith('watch/') ||
+  isSeriesPage;
 
-  if (needsAuth && !user) {
-    content = <Auth mode="login" />;
-  } else {
-    switch (page) {
+if (needsAuth && !user) {
+  content = <Auth mode="login" />;
+} else if (isSeriesPage) {
+  content = <Series projectId={seriesId} navigate={navigate} />;
+} else {
+  switch (page) {
       case 'login':
         content = user ? <Dashboard navigate={navigate} /> : <Auth mode="login" />;
         break;
