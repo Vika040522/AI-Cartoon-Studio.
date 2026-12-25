@@ -73,7 +73,7 @@ export function Library() {
               open={openId === p.id}
               onToggle={() => setOpenId(openId === p.id ? null : p.id)}
               statusBadge={statusBadge}
-              onWatch={() => navigate(`watch/${p.id}`)}
+              onWatch={() => navigate(p.kind === 'series' ? `series/${p.id}` : `watch/${p.id}`)}
               onDelete={() => setConfirmId(p.id)}
               addingFor={addingFor}
               setAddingFor={setAddingFor}
