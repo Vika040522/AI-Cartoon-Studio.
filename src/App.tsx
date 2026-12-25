@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { AppProvider, useApp } from './lib/AppContext';
 import { Header } from './components/Header';
+import { Series } from './pages/Series';
 import { Toast } from './components/Toast';
 import { Landing } from './pages/Landing';
 import { Auth } from './pages/Auth';
