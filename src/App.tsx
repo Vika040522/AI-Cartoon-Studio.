@@ -52,6 +52,9 @@ function Shell() {
       case 'library':
         content = <Library />;
         break;
+      case 'series':
+        content = <Series projectId={null}    navigate={navigate} />;
+        break;
       case 'watch':
         content = <Watch projectId={watchId} navigate={navigate} />;
         break;
