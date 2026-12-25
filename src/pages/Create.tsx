@@ -1,148 +1,178 @@
 import { useState } from 'react';
-import { Wand2, Loader2, Film, Tv, Info, Lightbulb } from 'lucide-react';
+import { Wand2, Loader2, Film, Tv, Image, Video, Upload, Sparkles } from 'lucide-react';
 import { useApp } from '../lib/AppContext';
 import { STYLES } from '../lib/demo';
+import { supabase } from '../lib/supabase';
 
-const IDEAS = [
-  'Кот-космонавт летит на Марс и берёт с собой дружелюбного робота.',
-  'Девочка находит волшебный альбом, рисунки в котором оживают ночью.',
-  'Дракончик боится огня, пока не спасает деревню от ледяного вихря.',
+const PHOTO_FX = [
+  { id: 'anime-3d', label: '3D / Аниме персонаж' },
+  { id: 'bg-magic', label: 'Волшебный фон' },
+  { id: 'upscale', label: 'Улучшение HD' },
+  { id: 'cyberpunk', label: 'Киберпанк / Неон' },
 ];
+
+const VIDEO_FX = [
+  { id: 'animate-photo', label: 'Оживление фото' },
+  { id: 'cartoon-video', label: 'Мультяшный стиль' },
+  { id: 'neon-fx', label: 'Неоновые эффекты' },
+  { id: 'cinema-slow', label: 'Киноэффект' },
+];
+
+type Mode = 'cartoon' | 'series' | 'photo' | 'video';
 
 export function Create({ navigate }: { navigate: (p: string) => void }) {
   const { createProject } = useApp();
   const [title, setTitle] = useState('');
-  const [kind, setKind] = useState<'cartoon' | 'series'>('cartoon');
+  const [mode, setMode] = useState<Mode>('cartoon');
   const [style, setStyle] = useState('3d');
+  const [effect, setEffect] = useState('anime-3d');
   const [synopsis, setSynopsis] = useState('');
+  const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const isMedia = mode === 'photo' || mode === 'video';
+
+  const onMode = (m: Mode) => {
+    setMode(m);
+    setFile(null);
+    setEffect(m === 'photo' ? PHOTO_FX[0].id : VIDEO_FX[0].id);
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !synopsis.trim()) return;
+    if (!title.trim() || (!isMedia && !synopsis.trim()) || (isMedia && !file)) return;
     setBusy(true);
-    await createProject({ title: title.trim(), kind, synopsis: synopsis.trim(), style });
+
+    let url = '';
+    if (isMedia && file) {
+      const ext = file.name.split('.').pop() || 'bin';
+      const name = `${Date.now()}.${ext}`;
+      const res = await supabase.storage.from('uploads').upload(name, file);
+      if (!res.error) {
+        url = supabase.storage.from('uploads').getPublicUrl(name).data.publicUrl;
+      }
+    }
+
+    const desc = isMedia
+      ? `[${mode === 'photo' ? 'ИИ-Фото' : 'ИИ-Видео'} | Эффект: ${effect}] ${synopsis.trim()} ${url}`
+      : synopsis.trim();
+
+    await createProject({
+      title: title.trim(),
+      kind: mode === 'series' ? 'series' : 'cartoon',
+      synopsis: desc,
+      style: isMedia ? effect : style,
+    });
+
     setBusy(false);
     navigate('library');
   };
 
+  const modes = [
+    { id: 'cartoon' as const, label: 'Мультфильм', Icon: Film },
+    { id: 'series' as const, label: 'Сериал', Icon: Tv },
+    { id: 'photo' as const, label: 'ИИ-Фото', Icon: Image },
+    { id: 'video' as const, label: 'ИИ-Видео', Icon: Video },
+  ];
+
+  const fxList = mode === 'photo' ? PHOTO_FX : VIDEO_FX;
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-white">Создать мультфильм</h1>
-        <p className="mt-2 text-zinc-400">
-          Опишите идею — ИИ напишет сценарий, соберёт сцены и озвучит героев.
-        </p>
-      </div>
+      <h1 className="mb-6 text-3xl font-bold text-white">ИИ-Студия создания</h1>
+      <form onSubmit={submit} className="flex flex-col gap-5">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {modes.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => onMode(m.id)}
+              className={`flex items-center justify-center gap-2 rounded-xl border p-3 text-sm font-medium ${
+                mode === m.id ? 'border-violet-500 bg-violet-500/20 text-white' : 'border-white/10 bg-white/5 text-zinc-400'
+              }`}
+            >
+              <m.Icon className="h-4 w-4" />
+              {m.label}
+            </button>
+          ))}
+        </div>
 
-      <form onSubmit={submit} className="flex flex-col gap-6">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="mb-2 block text-sm font-medium text-zinc-300">Название</label>
-            <input
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Например: Космический Китёнок"
-              className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-zinc-500 focus:border-violet-500/60"
-            />
-          </div>
-          <div>
-            <label className="mb-2 block text-sm font-medium text-zinc-300">Формат</label>
+        <input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Название проекта"
+          className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none"
+        />
+
+        {isMedia ? (
+          <>
+            <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-white/20 bg-white/5 p-6 text-center">
+              <Upload className="h-6 w-6 text-violet-400" />
+              <span className="text-sm text-white">{file ? file.name : 'Нажмите, чтобы загрузить фото или видео'}</span>
+              <input
+                type="file"
+                accept={mode === 'photo' ? 'image/*' : 'image/*,video/*'}
+                onChange={(e) => setFile(e.target.files?.[0] || null)}
+                className="hidden"
+              />
+            </label>
+
             <div className="grid grid-cols-2 gap-2">
-              {(
-                [
-                  { id: 'cartoon', label: 'Мультфильм', icon: Film },
-                  { id: 'series', label: 'Сериал', icon: Tv },
-                ] as const
-              ).map((k) => (
+              {fxList.map((f) => (
                 <button
-                  key={k.id}
+                  key={f.id}
                   type="button"
-                  onClick={() => setKind(k.id)}
-                  className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-medium transition-all ${
-                    kind === k.id
-                      ? 'border-violet-500 bg-violet-500/15 text-white'
-                      : 'border-white/10 bg-white/5 text-zinc-400 hover:border-white/25'
+                  onClick={() => setEffect(f.id)}
+                  className={`flex items-center gap-2 rounded-xl border p-3 text-left text-sm ${
+                    effect === f.id ? 'border-violet-500 bg-violet-500/20 text-white' : 'border-white/10 bg-white/5 text-zinc-400'
                   }`}
                 >
-                  <k.icon className="h-4 w-4" />
-                  {k.label}
+                  <Sparkles className="h-4 w-4 text-violet-400" />
+                  {f.label}
                 </button>
               ))}
             </div>
-          </div>
-        </div>
 
-        <div>
-          <label className="mb-2 block text-sm font-medium text-zinc-300">
-            {kind === 'series' ? 'Идея сериала' : 'Сюжет мультфильма'}
-          </label>
-          <textarea
-            value={synopsis}
-            onChange={(e) => setSynopsis(e.target.value)}
-            rows={5}
-            placeholder={
-              kind === 'series'
-                ? 'Опишите мир, героев и общую линию сериала…'
-                : 'Опишите, что происходит в мультфильме: герои, место, событие…'
-            }
-            className="w-full resize-none rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm leading-relaxed text-white outline-none transition-colors placeholder:text-zinc-500 focus:border-violet-500/60"
-          />
-          <div className="mt-3 flex flex-col gap-2">
-            <span className="flex items-center gap-1.5 text-xs text-zinc-500">
-              <Lightbulb className="h-3.5 w-3.5" />
-              Не знаете, с чего начать? Попробуйте идею:
-            </span>
+            <input
+              value={synopsis}
+              onChange={(e) => setSynopsis(e.target.value)}
+              placeholder="Пожелания к эффекту (необязательно)"
+              className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none"
+            />
+          </>
+        ) : (
+          <>
+            <textarea
+              value={synopsis}
+              onChange={(e) => setSynopsis(e.target.value)}
+              rows={4}
+              placeholder="Опишите сюжет мультфильма или идею сериала..."
+              className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none"
+            />
             <div className="flex flex-wrap gap-2">
-              {IDEAS.map((idea) => (
+              {STYLES.map((s) => (
                 <button
-                  key={idea}
+                  key={s.id}
                   type="button"
-                  onClick={() => setSynopsis(idea)}
-                  className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-zinc-300 transition-colors hover:border-violet-500/40 hover:text-white"
+                  onClick={() => setStyle(s.id)}
+                  className={`rounded-full border px-4 py-2 text-xs font-medium ${
+                    style === s.id ? 'border-violet-500 bg-violet-500/20 text-white' : 'border-white/10 bg-white/5 text-zinc-400'
+                  }`}
                 >
-                  {idea.length > 44 ? idea.slice(0, 44) + '…' : idea}
+                  {s.label}
                 </button>
               ))}
             </div>
-          </div>
-        </div>
-
-        <div>
-          <label className="mb-2 block text-sm font-medium text-zinc-300">Стиль анимации</label>
-          <div className="flex flex-wrap gap-2">
-            {STYLES.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => setStyle(s.id)}
-                className={`rounded-full border px-4 py-2 text-sm font-medium transition-all ${
-                  style === s.id
-                    ? 'border-violet-500 bg-violet-500/15 text-white'
-                    : 'border-white/10 bg-white/5 text-zinc-400 hover:border-white/25 hover:text-white'
-                }`}
-              >
-                {s.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex items-start gap-3 rounded-xl border border-amber-500/25 bg-amber-500/[0.07] px-4 py-3.5">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-          <p className="text-sm text-zinc-300">
-            Проект будет сохранён в библиотеке как черновик. Настоящий ИИ-сервис генерации видео
-            пока не подключён, поэтому ролик появится после его интеграции.
-          </p>
-        </div>
+          </>
+        )}
 
         <button
           type="submit"
-          disabled={busy || !title.trim() || !synopsis.trim()}
-          className="flex items-center justify-center gap-2 rounded-xl bg-violet-600 py-3.5 text-base font-semibold text-white shadow-lg shadow-violet-600/30 transition-all hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50"
+          disabled={busy || !title.trim() || (!isMedia && !synopsis.trim()) || (isMedia && !file)}
+          className="flex items-center justify-center gap-2 rounded-xl bg-violet-600 py-3.5 text-sm font-semibold text-white disabled:opacity-50"
         >
           {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Wand2 className="h-5 w-5" />}
-          {busy ? 'Сохраняем…' : 'Сохранить проект'}
+          {busy ? 'Загружаем...' : 'Создать проект'}
         </button>
       </form>
     </div>
