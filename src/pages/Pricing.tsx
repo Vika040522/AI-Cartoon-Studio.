@@ -16,7 +16,7 @@ export function Pricing() {
       return;
     }
     if (planId === "studio") {
-      window.location.href = "https://wayforpay.com";
+      window.location.href = "https://wayforpay.com" + "creator3";
       return;
     }
     await subscribe(planId);
