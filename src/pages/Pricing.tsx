@@ -7,12 +7,12 @@ export function Pricing() {
 
   const choose = async (planId: string) => {
     if (!user) {
-      showToast('Сначала создайте аккаунт — это бесплатно.');
-      navigate('register');
+      showToast("Сначала создайте аккаунт — это бесплатно.");
+      navigate("/register");
       return;
     }
     if (planId === "creator") {
-      window.location.href = "https://wayforpay.com";
+      window.location.href = "https://secure.wayforpay.com/payment/creator2";
       return;
     }
     if (planId === "studio") {
