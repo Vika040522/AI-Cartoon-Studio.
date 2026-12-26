@@ -22,6 +22,15 @@ const VIDEO_FX = [
   { id: 'cinema-slow', label: 'Киноэффект' },
 ];
 
+const VOICES = [
+  { id: "none", label: "Без озвучки" },
+  { id: "nova", label: "Женский (мягкий)" },
+  { id: "shimmer", label: "Детский / Мультяшный" },
+  { id: "onyx", label: "Мужской (диктор)" },
+  { id: "fable", label: "Сказочный рассказчик" },
+  { id: "echo", label: "Энергичный голос" },
+];
+
 type Mode = 'cartoon' | 'series' | 'photo' | 'video';
 
 export function Create({ navigate }: { navigate: (p: string) => void }) {
@@ -29,6 +38,8 @@ export function Create({ navigate }: { navigate: (p: string) => void }) {
   const [title, setTitle] = useState('');
   const [mode, setMode] = useState<Mode>('cartoon');
   const [style, setStyle] = useState('3d');
+  const [voice, setVoice] = useState('none');
+  const [voiceText, setVoiceText] = useState('');
   const [effect, setEffect] = useState('anime-3d');
   const [synopsis, setSynopsis] = useState('');
   const [file, setFile] = useState<File | null>(null);
@@ -84,6 +95,8 @@ export function Create({ navigate }: { navigate: (p: string) => void }) {
         mode,
         effect: isMedia ? effect : style,
         prompt: synopsis.trim(),
+        voice,
+        voiceText: voiceText.trim(),
         fileUrl: url,
       },
     });
@@ -195,6 +208,29 @@ export function Create({ navigate }: { navigate: (p: string) => void }) {
                 </button>
               ))}
             </div>
+            <div className="flex flex-wrap gap-2">
+              {VOICES.map((v) => (
+                <button
+                  key={v.id}
+                  type="button"
+                  onClick={() => setVoice(v.id)}
+                  className={`rounded-full px-4 py-2 text-xs font-medium border ${
+                    voice === v.id ? "border-violet-500 bg-violet-500/20 text-white" : "border-white/10 bg-white/5 text-zinc-400"
+                  }`}
+                >
+                  {v.label}
+                </button>
+              ))}
+            </div>
+            {voice !== "none" && (
+              <textarea
+                value={voiceText}
+                onChange={(e) => setVoiceText(e.target.value)}
+                rows={2}
+                placeholder="Введите текст для озвучки (синтез речи)..."
+                className="w-full rounded-xl border border-white/10 bg-white/5 p-3 text-sm text-white placeholder:text-zinc-500"
+              />
+            )}
           </>
         )}
         {msg && <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">{msg}</p>}
