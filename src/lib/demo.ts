@@ -14,6 +14,10 @@ export const STYLES = [
   { id: 'stopmotion', label: 'Пластилиновая' },
   { id: 'watercolor', label: 'Акварель' },
   { id: 'comic', label: 'Комикс' },
+  { id: 'cinematic', label: 'Кинореализм (4K)' },
+  { id: 'live-action', label: 'Реалистичный сериал' },
+  { id: 'photorealistic', label: 'Фотореализм' },
+  { id: 'scifi-film', label: 'Sci-Fi / Фантастика' },
 ];
 
 export const VOICES = [
