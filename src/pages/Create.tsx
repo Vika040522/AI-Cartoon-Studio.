@@ -21,7 +21,7 @@ const VIDEO_FX = [
 type Mode = 'cartoon' | 'series' | 'photo' | 'video';
 
 export function Create({ navigate }: { navigate: (p: string) => void }) {
-  const { createProject } = useApp();
+  const { refreshProjects, showToast } = useApp();
   const [title, setTitle] = useState('');
   const [mode, setMode] = useState<Mode>('cartoon');
   const [style, setStyle] = useState('3d');
@@ -53,17 +53,43 @@ export function Create({ navigate }: { navigate: (p: string) => void }) {
       }
     }
 
-    const desc = isMedia
-      ? `[${mode === 'photo' ? 'ИИ-Фото' : 'ИИ-Видео'} | Эффект: ${effect}] ${synopsis.trim()} ${url}`
-      : synopsis.trim();
+    const { data: proj, error } = await supabase
+      .from('projects')
+      .insert({
+        title: title.trim(),
+        kind: mode === 'series' ? 'series' : 'cartoon',
+        synopsis: synopsis.trim() || `ИИ-эффект: ${effect}`,
+        style: isMedia ? effect : style,
+        status: 'generating',
+        progress: 10,
+      })
+      .select()
+      .maybeSingle();
 
-    await createProject({
-      title: title.trim(),
-      kind: mode === 'series' ? 'series' : 'cartoon',
-      synopsis: desc,
-      style: isMedia ? effect : style,
+    if (error || !proj) {
+      showToast('Ошибка сохранения: ' + (error?.message ?? ''));
+      setBusy(false);
+      return;
+    }
+
+    showToast('Запущена ИИ-генерация...');
+    const { data: fnData, error: fnErr } = await supabase.functions.invoke('generate-ai', {
+      body: {
+        projectId: proj.id,
+        mode,
+        effect: isMedia ? effect : style,
+        prompt: synopsis.trim(),
+        fileUrl: url,
+      },
     });
 
+    if (fnErr || fnData?.error) {
+      showToast('ИИ: ' + (fnData?.error || fnErr?.message));
+    } else {
+      showToast('Готово! Результат сохранён в библиотеке.');
+    }
+
+    await refreshProjects();
     setBusy(false);
     navigate('library');
   };
@@ -167,14 +193,4 @@ export function Create({ navigate }: { navigate: (p: string) => void }) {
         )}
 
         <button
-          type="submit"
-          disabled={busy || !title.trim() || (!isMedia && !synopsis.trim()) || (isMedia && !file)}
-          className="flex items-center justify-center gap-2 rounded-xl bg-violet-600 py-3.5 text-sm font-semibold text-white disabled:opacity-50"
-        >
-          {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Wand2 className="h-5 w-5" />}
-          {busy ? 'Загружаем...' : 'Создать проект'}
-        </button>
-      </form>
-    </div>
-  );
-}
+          type="
