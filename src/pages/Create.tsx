@@ -21,7 +21,7 @@ const VIDEO_FX = [
 type Mode = 'cartoon' | 'series' | 'photo' | 'video';
 
 export function Create({ navigate }: { navigate: (p: string) => void }) {
-  const { refreshProjects, showToast } = useApp();
+  const { refreshProjects } = useApp();
   const [title, setTitle] = useState('');
   const [mode, setMode] = useState<Mode>('cartoon');
   const [style, setStyle] = useState('3d');
@@ -29,6 +29,7 @@ export function Create({ navigate }: { navigate: (p: string) => void }) {
   const [synopsis, setSynopsis] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
 
   const isMedia = mode === 'photo' || mode === 'video';
 
@@ -42,6 +43,7 @@ export function Create({ navigate }: { navigate: (p: string) => void }) {
     e.preventDefault();
     if (!title.trim() || (!isMedia && !synopsis.trim()) || (isMedia && !file)) return;
     setBusy(true);
+    setMsg('Сохраняем проект и запускаем ИИ...');
 
     let url = '';
     if (isMedia && file) {
@@ -67,12 +69,11 @@ export function Create({ navigate }: { navigate: (p: string) => void }) {
       .maybeSingle();
 
     if (error || !proj) {
-      showToast('Ошибка сохранения: ' + (error?.message ?? ''));
+      setMsg('Ошибка сохранения: ' + (error?.message ?? ''));
       setBusy(false);
       return;
     }
 
-    showToast('Запущена ИИ-генерация...');
     const { data: fnData, error: fnErr } = await supabase.functions.invoke('generate-ai', {
       body: {
         projectId: proj.id,
@@ -84,9 +85,10 @@ export function Create({ navigate }: { navigate: (p: string) => void }) {
     });
 
     if (fnErr || fnData?.error) {
-      showToast('ИИ: ' + (fnData?.error || fnErr?.message));
-    } else {
-      showToast('Готово! Результат сохранён в библиотеке.');
+      setMsg('Ответ ИИ: ' + (fnData?.error || fnErr?.message));
+      await refreshProjects();
+      setBusy(false);
+      return;
     }
 
     await refreshProjects();
@@ -191,6 +193,3 @@ export function Create({ navigate }: { navigate: (p: string) => void }) {
             </div>
           </>
         )}
-
-        <button
-          type="
