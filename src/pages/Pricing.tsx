@@ -46,7 +46,7 @@ export function Pricing() {
             <p className="mt-1 text-sm text-zinc-400">{p.credits}</p>
             <p className="mt-5">
               <span className="text-4xl font-bold text-white">
-                {p.price === 0 ? '0 ₽' : `${p.price} ₽`}
+                {p.price === 0 ? 'Free' : `$${p.price.toFixed(2)}`}
               </span>
               <span className="text-sm text-zinc-500"> / {p.period}</span>
             </p>
