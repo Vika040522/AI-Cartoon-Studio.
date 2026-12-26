@@ -47,7 +47,7 @@ export const PLANS = [
   {
     id: 'creator',
     name: 'Креатор',
-    price: 990,
+    price: 9.99,
     period: 'в месяц',
     credits: '1500 кредитов в месяц',
     features: [
@@ -64,7 +64,7 @@ export const PLANS = [
   {
     id: 'studio',
     name: 'Студия',
-    price: 2990,
+    price: 29.99,
     period: 'в месяц',
     credits: '6000 кредитов в месяц',
     features: [
