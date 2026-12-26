@@ -9,6 +9,10 @@ const PHOTO_FX = [
   { id: 'bg-magic', label: 'Волшебный фон' },
   { id: 'upscale', label: 'Улучшение HD' },
   { id: 'cyberpunk', label: 'Киберпанк / Неон' },
+  { id: 'pinterest', label: 'Pinterest Эстетика' },
+  { id: 'film-90s', label: 'Плёнка 90-х / Vintage' },
+  { id: 'old-money', label: 'Old Money / Глянец' },
+  { id: 'soft-glow', label: 'Мягкий свет и боке' },
 ];
 
 const VIDEO_FX = [
