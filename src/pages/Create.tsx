@@ -193,3 +193,17 @@ export function Create({ navigate }: { navigate: (p: string) => void }) {
             </div>
           </>
         )}
+        {msg && <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">{msg}</p>}
+
+        <button
+          type="submit"
+          disabled={busy || !title.trim() || (!isMedia && !synopsis.trim()) || (isMedia && !file)}
+          className="flex items-center justify-center gap-2 rounded-xl bg-violet-600 py-3.5 text-sm font-semibold text-white disabled:opacity-50"
+        >
+          {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Wand2 className="h-5 w-5" />}
+          {busy ? 'Нейросеть работает...' : 'Создать с ИИ'}
+        </button>
+      </form>
+    </div>
+  );
+}
