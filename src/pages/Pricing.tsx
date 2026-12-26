@@ -11,6 +11,14 @@ export function Pricing() {
       navigate('register');
       return;
     }
+    if (planId === "creator") {
+      window.location.href = "https://wayforpay.com";
+      return;
+    }
+    if (planId === "studio") {
+      window.location.href = "https://wayforpay.com";
+      return;
+    }
     await subscribe(planId);
   };
 
@@ -74,9 +82,7 @@ export function Pricing() {
       </div>
 
       <p className="mx-auto mt-8 max-w-xl text-center text-xs leading-relaxed text-zinc-500">
-        Сейчас оплата работает в демонстрационном режиме: подписка активируется сразу и без списания.
-        Перед запуском платёжной системы сюда будет подключён настоящий эквайринг.
-      </p>
+        Оплата производится безопасно через WayForPay картой любого банка, Apple Pay или Google Pay.</p>
     </div>
   );
 }
